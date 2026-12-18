@@ -1,0 +1,5 @@
+# U-Boot environment for MYD-YR3506 (SPI NAND)
+# Matches myd-nand.config: CONFIG_ENV_IS_IN_BLK_DEV=y, CONFIG_ENV_OFFSET=0x3e0000, CONFIG_ENV_SIZE=0x20000
+# Adjust device/offset if your NAND layout differs.
+# Device name    Device offset  Env. size
+/dev/mtd0        0x3e0000       0x20000        0x20000

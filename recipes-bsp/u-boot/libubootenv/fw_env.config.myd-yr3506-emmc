@@ -1,0 +1,4 @@
+# U-Boot environment for MYD-YR3506 (eMMC / mmcblk0)
+# Matches myd-emmc.config: CONFIG_ENV_IS_IN_MMC=y, CONFIG_ENV_OFFSET=0x3f8000, CONFIG_ENV_SIZE=0x8000
+# Device name    Device offset  Env. size
+/dev/mmcblk0     0x3f8000       0x8000
