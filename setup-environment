@@ -1,0 +1,79 @@
+#!/bin/sh
+# Source this file to enter a build environment, e.g.:
+#   . ./setup-environment              # uses ./build
+#   . ./setup-environment build-emmc   # uses ./build-emmc
+#   . ./setup-environment /path/to/build-dir
+#
+# The first argument is the build directory (default: "build"). It is created
+# and initialized when missing. If it already exists, the environment is set up
+# but existing configuration is not changed. The shell ends up in that directory.
+
+# NOTE: This script is meant to be sourced.
+
+_myd_sourced=0
+if [ -n "${BASH_VERSION:-}" ]; then
+    eval 'case "${BASH_SOURCE[0]-}" in "$0") ;; *) _myd_sourced=1 ;; esac'
+elif [ -n "${ZSH_VERSION:-}" ]; then
+    eval 'case "${ZSH_EVAL_CONTEXT-}" in *:file) _myd_sourced=1 ;; esac'
+else
+    case "$0" in
+        sh|dash|bash|zsh|ksh|ash|-sh|-dash|-bash|-zsh|-ksh|-ash) _myd_sourced=1 ;;
+    esac
+fi
+_myd_cleanup() {
+    unset -f _myd_fail _myd_cleanup 2>/dev/null || true
+    unset _myd_sourced SCRIPT_PATH SCRIPT_DIR BUILD_DIR 2>/dev/null || true
+}
+_myd_fail() {
+    echo "error: $*" >&2
+    _myd_cleanup
+    if [ "$_myd_sourced" = "1" ]; then
+        return 1
+    fi
+    exit 1
+}
+
+# $0 is the shell name when sourced. Under bash use BASH_SOURCE; use eval so
+# that POSIX shells never have to parse the bash-only array subscript.
+SCRIPT_PATH=$0
+if [ -n "${BASH_VERSION:-}" ]; then
+    eval 'SCRIPT_PATH=${BASH_SOURCE[0]}'
+fi
+if [ ! -f "$SCRIPT_PATH" ] && [ -f "$PWD/setup-environment" ]; then
+    SCRIPT_PATH="$PWD/setup-environment"
+fi
+SCRIPT_DIR=$(CDPATH= cd -- "$(dirname -- "$SCRIPT_PATH")" && pwd) || return 1 2>/dev/null || exit 1
+
+if [ ! -f "$SCRIPT_DIR/yocto/poky/oe-init-build-env" ]; then
+    _myd_fail "upstream layers are missing under yocto/; run 'repo sync' first" || return 1
+fi
+
+BUILD_DIR=${1:-build}
+case "$BUILD_DIR" in
+    /*) : ;;
+    *) BUILD_DIR="$PWD/$BUILD_DIR" ;;
+esac
+
+# Only apply the MYIR template when initializing a new build directory.
+# Existing builds keep their current configuration.
+if [ ! -r "$BUILD_DIR/conf/local.conf" ] || [ ! -r "$BUILD_DIR/conf/bblayers.conf" ]; then
+    export TEMPLATECONF="$SCRIPT_DIR/yocto/meta-myir-rockchip/conf/templates/default"
+else
+    unset TEMPLATECONF 2>/dev/null || true
+fi
+
+# shellcheck disable=SC1090
+. "$SCRIPT_DIR/yocto/poky/oe-init-build-env" "$BUILD_DIR" || { _myd_fail "oe-init-build-env failed" || return 1; }
+unset TEMPLATECONF
+
+cd "$BUILD_DIR" || { _myd_fail "cannot enter build directory: $BUILD_DIR" || return 1; }
+
+echo
+echo "MYD-YR3506 build environment ready."
+echo "  Build directory: $BUILD_DIR"
+echo "  MACHINE is set in $BUILD_DIR/conf/local.conf (override with MACHINE=... bitbake ...)"
+echo "Examples:"
+echo "  MACHINE=myd-yr3506-emmc bitbake myir-image-minimal"
+echo "  MACHINE=myd-yr3506-nand bitbake myir-image-minimal"
+
+_myd_cleanup
