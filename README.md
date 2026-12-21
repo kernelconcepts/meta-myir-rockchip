@@ -32,12 +32,15 @@ This gets all upstream layers as well as our BSP layer which gets placed in `yoc
 
 ```sh
 . ./setup-environment [builddir]        # default: build
-MACHINE=myd-yr3506-emmc bitbake myir-image-minimal
+```
+The machine defaults to `myd-yr3506-emmc` but its possible to override it on the command line:
+```
+bitbake myir-image-minimal
 MACHINE=myd-yr3506-emmc bitbake myir-image-desktop   # needs: DISTRO_FEATURES += "wayland opengl"
 MACHINE=myd-yr3506-nand  bitbake myir-image-minimal
 ```
 
-- Source `setup-environment` (do not execute). It accepts a build dir arg and creates/initializes it if missing.
+- Source (!) the environment script `setup-environment`.  It accepts a build dir arg and creates/initializes it if missing.
 - Deploy dir: `build/tmp/deploy/images/<machine>/`.
 
 ## Flash using Rockchip tools
