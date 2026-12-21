@@ -57,6 +57,10 @@ Tools:
 - `rkdeveloptool` — open-source fallback; installed via `tools/setup-host.sh`.
 - `tools/flash.sh` makes use of the `upgrade_tool` if available.
 
+The utility scripts such as `flash.sh` are located within yocto/meta-myir-rockchip/tools which gets added to the search path 
+by `setup-environment`.
+
+
 **eMMC:**
 
 ```sh
@@ -110,7 +114,7 @@ build*/ downloads/ sstate-cache/    local state and working directories
 
 Currently the kernel defaults to 6.1.x as in the original Myir BSP. You can use experimental 6.12.x by setting a preference in local.conf:
 ```
-PREFERRED_VERSION_linux-rockchip = "6.12%"
+PREFERRED_VERSION_linux-rockchip:${MACHINE} = "6.12%"
 ```
 
 
