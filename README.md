@@ -64,7 +64,7 @@ by `setup-environment`.
 **eMMC:**
 
 ```sh
-./tools/flash.sh wic myd-yr3506-emmc
+flash.sh wic myd-yr3506-emmc
 ```
 
 Downloads `loader.bin` and writes the full `*.wic` at LBA 0 and resets the device.
@@ -72,9 +72,9 @@ Downloads `loader.bin` and writes the full `*.wic` at LBA 0 and resets the devic
 Other commands:
 
 ```sh
-./tools/flash.sh list myd-yr3506-emmc
-./tools/flash.sh partitions myd-yr3506-emmc
-./tools/flash.sh erase myd-yr3506-emmc
+flash.sh list myd-yr3506-emmc
+flash.sh partitions myd-yr3506-emmc
+flash.sh erase myd-yr3506-emmc
 ```
 
 You can use `rkdeveloptool` for flashing manually as well:
