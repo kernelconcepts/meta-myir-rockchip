@@ -2,13 +2,13 @@
 # Flash MYD-YR3506 images from a Yocto deploy directory.
 #
 # Usage:
-#   tools/flash.sh wic [machine]           # upgrade_tool db loader.bin; wl 0 <image>.wic
-#   tools/flash.sh partitions [machine]    # partition-by-partition (RK parameter)
-#   tools/flash.sh erase [machine]         # erase flash via loader
-#   tools/flash.sh list [machine]          # show selected artifacts
+#   flash.sh wic [machine]           # upgrade_tool db loader.bin; wl 0 <image>.wic
+#   flash.sh partitions [machine]    # partition-by-partition (RK parameter)
+#   flash.sh erase [machine]         # erase flash via loader
+#   flash.sh list [machine]          # show selected artifacts
 
 if [ "${BASH_SOURCE[0]-$0}" != "$0" ]; then
-    echo "error: tools/flash.sh must be executed, not sourced" >&2
+    echo "error: flash.sh must be executed, not sourced" >&2
     return 1
 fi
 
@@ -16,7 +16,7 @@ set -euo pipefail
 
 ROOT=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
 MACHINE=${2:-${MACHINE:-myd-yr3506-emmc}}
-DEPLOY=${DEPLOY_DIR_IMAGE:-$ROOT/build/tmp/deploy/images/$MACHINE}
+DEPLOY=${DEPLOY_DIR_IMAGE:-$BUILDDIR/tmp/deploy/images/$MACHINE}
 
 SUDO=""
 [ "$(id -u)" -eq 0 ] || SUDO="sudo"
@@ -65,8 +65,8 @@ find_wic() {
 UPGRADE_TOOL=${UPGRADE_TOOL:-}
 if [ -z "$UPGRADE_TOOL" ]; then
     # Prefer Linux_Upgrade_Tool (v2.x) when present; rkbin's older copy can fail on some SoCs.
-    UPGRADE_TOOL=$(find "$ROOT/build/tmp/work" -type f -path '*/Linux_Upgrade_Tool/Linux_Upgrade_Tool/upgrade_tool' -perm -u+x 2>/dev/null | sort | tail -n 1 || true)
-    [ -n "$UPGRADE_TOOL" ] || UPGRADE_TOOL=$(find "$ROOT/build/tmp/sysroots-components" -type f -name upgrade_tool -perm -u+x 2>/dev/null | head -n 1 || true)
+    UPGRADE_TOOL=$(find "$BUILDDIR/tmp/work" -type f -path '*/Linux_Upgrade_Tool/Linux_Upgrade_Tool/upgrade_tool' 2>/dev/null | sort | tail -n 1 || true)
+    [ -n "$UPGRADE_TOOL" ] || UPGRADE_TOOL=$(find "$ROOT/build/tmp/sysroots-components" -type f -name upgrade_tool 2>/dev/null | head -n 1 || true)
     [ -n "$UPGRADE_TOOL" ] || UPGRADE_TOOL=$(command -v upgrade_tool || true)
 fi
 

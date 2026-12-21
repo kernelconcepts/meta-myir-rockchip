@@ -66,7 +66,7 @@ fi
 . "$SCRIPT_DIR/yocto/poky/oe-init-build-env" "$BUILD_DIR" || { _myd_fail "oe-init-build-env failed" || return 1; }
 unset TEMPLATECONF
 
-export PATH=${PATH}:${SCRIPT_PATH}/yocto/meta-myir-rockchip/tools
+export PATH=${PATH}:${SCRIPT_DIR}/yocto/meta-myir-rockchip/tools
 cd "$BUILD_DIR" || { _myd_fail "cannot enter build directory: $BUILD_DIR" || return 1; }
 
 echo
