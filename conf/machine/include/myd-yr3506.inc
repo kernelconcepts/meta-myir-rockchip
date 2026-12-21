@@ -16,11 +16,12 @@ ROCKCHIP_KERNEL_IMAGES = "1"
 PREFERRED_PROVIDER_virtual/kernel ?= "linux-rockchip"
 PREFERRED_PROVIDER_virtual/bootloader ?= "u-boot-rockchip"
 # Default to the original 6.1 BSP kernel. Override from local.conf with e.g.
-# PREFERRED_VERSION_linux-rockchip = "6.12%" to build the 6.12 BSP kernel.
-PREFERRED_VERSION_linux-rockchip ?= "6.1%"
+# PREFERRED_VERSION_linux-rockchip = "6.12.%" to build the 6.12 BSP kernel.
+# We override here since default 6.1% pattern match 6.12 as well
+PREFERRED_VERSION_linux-rockchip = "6.1"
 
 # 6.12 BSP kernels keep Rockchip DTS files under arch/arm/boot/dts/rockchip.
-MYIR_KERNEL_DT_DIR = "${@'rockchip/' if bb.utils.filter('PREFERRED_VERSION_linux-rockchip', '6.12%', d) else ''}"
+MYIR_KERNEL_DT_DIR = "${@'rockchip/' if (bb.utils.vercmp_string('${PREFERRED_VERSION_linux-rockchip}', '6.10') > 0) else ''}"
 
 # Rockchip U-Boot stuff
 RK_UBOOT_SPL = "1"
