@@ -66,12 +66,13 @@ fi
 . "$SCRIPT_DIR/yocto/poky/oe-init-build-env" "$BUILD_DIR" || { _myd_fail "oe-init-build-env failed" || return 1; }
 unset TEMPLATECONF
 
+export PATH=${PATH}:${SCRIPT_PATH}/yocto/meta-myir-rockchip/tools
 cd "$BUILD_DIR" || { _myd_fail "cannot enter build directory: $BUILD_DIR" || return 1; }
 
 echo
 echo "MYD-YR3506 build environment ready."
 echo "  Build directory: $BUILD_DIR"
-echo "  MACHINE is set in $BUILD_DIR/conf/local.conf (override with MACHINE=... bitbake ...)"
+echo "  MACHINE is set in $BUILD_DIR/conf/local.conf (defaults to myd-yr3506-emmc)"
 echo "Examples:"
 echo "  MACHINE=myd-yr3506-emmc bitbake myir-image-minimal"
 echo "  MACHINE=myd-yr3506-nand bitbake myir-image-minimal"
