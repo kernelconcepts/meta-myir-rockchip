@@ -14,6 +14,8 @@ IMAGE_INSTALL += " \
     iproute2 \
     can-utils \
     evtest \
+    kmscube \
+    libdrm-tests \
     util-linux \
     e2fsprogs-mke2fs \
     e2fsprogs-resize2fs \
