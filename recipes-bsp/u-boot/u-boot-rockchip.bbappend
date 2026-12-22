@@ -1,5 +1,6 @@
-# MYIR MYD-YR3506: public Rockchip U-Boot (next-dev) + public rkbin, with
-# MYIR defconfig/DTS fragments.
+# MYIR board support for Rockchip U-Boot (next-dev) + public rkbin.
+# - myd-yr3506: RK3506
+# - myd-lr3568x: RK3568
 
 FILESEXTRAPATHS:prepend := "${THISDIR}/files:"
 
@@ -12,25 +13,44 @@ SRCREV_rkbin = "3e288fe814e059dd06833495f845cab04ac20a5c"
 SRC_URI = " \
     git://github.com/rockchip-linux/u-boot.git;protocol=https;branch=next-dev; \
     git://github.com/rockchip-linux/rkbin.git;protocol=https;branch=master;name=rkbin;destsuffix=rkbin; \
-    file://myd_yr3506_ub_defconfig \
-    file://myd_yr3506.config \
-    file://myd-emmc.config \
-    file://myd-nand.config \
-    file://myd-yr3506-emmc-evb.dts \
-    file://myd-yr3506-nand-evb.dts \
     "
 
-# The upstream recipe invokes: ./make.sh ${RK_UBOOT_CFG} --spl-new
-# Feed it the board config, the machine fragments and the rkbin loader INI.
-RK_UBOOT_CFG_BASE := "${RK_UBOOT_CFG}"
-RK_UBOOT_CFG = "${RK_UBOOT_CFG_BASE} ${RK_UBOOT_CFG_FRAGMENTS} ../rkbin/${RK_UBOOT_INI}"
+# Board files live in files/${MACHINE}/ and files/<family override>/.
+# FILESPATH is built from FILESOVERRIDES (which includes MACHINEOVERRIDES),
+# so plain file://<basename> entries resolve to the most specific directory.
+MYIR_UBOOT_DTS = ""
+MYIR_UBOOT_DTS:myd-yr3506 = "myd-yr3506-evb.dts"
+MYIR_UBOOT_DTS:myd-lr3568x = "myd-lr3568x-evb.dts myd-lr3568x-u-boot.dtsi"
+
+SRC_URI:append:myd-yr3506 = " \
+    file://myd_yr3506_ub_defconfig \
+    file://myd_yr3506.config \
+    file://myd-storage.config \
+    file://myd-yr3506-evb.dts \
+    "
+
+SRC_URI:append:myd-lr3568x = " \
+    file://myd_lr3568x_defconfig \
+    file://myd-lr3568x-emmc.config \
+    file://myd-lr3568x-evb.dts \
+    file://myd-lr3568x-u-boot.dtsi \
+    "
+
+# RK_UBOOT_CFG is defined per machine in conf/machine/*.conf.
 
 # Rockchip ddrbin defaults to 1500000 baud for early loader output. Patch the
 # ddrbin used by the loader to 115200 so loader/SPL/U-Boot/kernel/userspace all
 # use the same console baud rate.
-do_compile:prepend() {
+do_compile:prepend:myd-yr3506-emmc() {
+    myd_yr3506_patch_ddrbin
+}
+do_compile:prepend:myd-yr3506-nand() {
+    myd_yr3506_patch_ddrbin
+}
+
+myd_yr3506_patch_ddrbin() {
     param="${WORKDIR}/rkbin/tools/ddrbin_param_115200.txt"
-    cat > "$param" << 'EOF'
+    cat > "$param" << 'PARAM'
 /* Please get help from ddrbin_tool_user_guide.txt and './ddrbin_tool -h' */
 start tag=0x12345678
 ddr2_freq=
@@ -71,7 +91,7 @@ eye_2d_scan_en=
 dis_train_print=
 
 ssmod_downspread=
-EOF
+PARAM
     for bin in ${WORKDIR}/rkbin/bin/rk35/rk3506_ddr_*MHz*_v*.bin; do
         [ -f "$bin" ] || continue
         python3 "${WORKDIR}/rkbin/tools/ddrbin_tool.py" rk3506 "$param" "$bin" --ver_edit= || bbwarn "ddrbin_tool failed for $bin"
@@ -81,15 +101,15 @@ EOF
 # base.bbclass exports do_unpack as a Python function, so a shell append to
 # do_unpack would be parsed as Python. A dedicated task avoids that entirely.
 do_myir_install() {
-    install -d "${S}/configs"
-    install -m 0644 "${WORKDIR}/myd_yr3506_ub_defconfig" "${S}/configs/"
-    install -m 0644 "${WORKDIR}/myd_yr3506.config" "${S}/configs/"
-    install -m 0644 "${WORKDIR}/myd-emmc.config" "${S}/configs/"
-    install -m 0644 "${WORKDIR}/myd-nand.config" "${S}/configs/"
+    [ -n "${MYIR_UBOOT_DTS}" ] || return 0
 
-    install -d "${S}/arch/arm/dts"
-    install -m 0644 "${WORKDIR}/myd-yr3506-emmc-evb.dts" "${S}/arch/arm/dts/"
-    install -m 0644 "${WORKDIR}/myd-yr3506-nand-evb.dts" "${S}/arch/arm/dts/"
+    install -d "${S}/configs" "${S}/arch/arm/dts"
+    for f in ${UBOOT_MACHINE}; do
+        install -m 0644 "${WORKDIR}/$f" "${S}/configs/"
+    done
+    for f in ${MYIR_UBOOT_DTS}; do
+        install -m 0644 "${WORKDIR}/$f" "${S}/arch/arm/dts/"
+    done
 }
 
 addtask myir_install after do_unpack before do_patch
