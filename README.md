@@ -8,8 +8,9 @@ Minimalistic community Yocto Scarthgap BSP for Myir MYD-YR35xx.
 |---|---|---|---|
 | `myd-yr3506-emmc` | eMMC | ext4 | `*.wic` |
 | `myd-yr3506-nand` | NAND | UBIFS/UBI | `*.ubi` / `*.ubifs` |
+| `myd-yr3568-emmc` | eMMC | ext4 | `*.wic` |
 
-Additional boards will be supported in future.
+Additional boards might be supported in future.
 
 ## Host setup
 The setup script checks and installs all required packages, tools and udev support. Its meant to be used on dpkg-based systems suich as Debian, Devuan or Ubuntu. It needs to run with root privileges.
