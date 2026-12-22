@@ -28,7 +28,4 @@ SSTATE_DIR ?= "${TOPDIR}/../sstate-cache"
 
 BB_PRESSURE_MAX_MEMORY = "15"
 
-# Rockchip WIC / parameter / update.img post-processing from meta-rockchip.
-INHERIT += "rockchip-image"
-
 CONF_VERSION = "2"
