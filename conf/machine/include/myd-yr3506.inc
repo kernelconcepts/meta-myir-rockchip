@@ -4,6 +4,10 @@
 # Common settings for both MYD-YR3506 storage variants.
 require conf/machine/include/rk3506.inc
 
+# Machine family override: files shared by both variants live in files/myd-yr3506/
+# and are found by FILESPATH alongside files/${MACHINE}/.
+MACHINEOVERRIDES =. "myd-yr3506:"
+
 SERIAL_CONSOLES = "115200;ttyFIQ0"
 USE_VT = "1"
 SYSVINIT_ENABLED_GETTYS = "1 2 3 4 5 6 7 8"
@@ -12,6 +16,9 @@ MACHINE_FEATURES += "usbhost"
 
 KERNEL_IMAGETYPE ?= "Image"
 ROCKCHIP_KERNEL_IMAGES = "1"
+
+# Rockchip-specific image tasks (WIC/parameter/loader image handling).
+IMAGE_CLASSES += "rockchip-image"
 
 PREFERRED_PROVIDER_virtual/kernel ?= "linux-rockchip"
 PREFERRED_PROVIDER_virtual/bootloader ?= "u-boot-rockchip"
