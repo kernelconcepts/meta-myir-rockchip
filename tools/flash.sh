@@ -64,8 +64,8 @@ find_wic() {
 
 UPGRADE_TOOL=${UPGRADE_TOOL:-}
 if [ -z "$UPGRADE_TOOL" ]; then
-    # Prefer Linux_Upgrade_Tool (v2.x) when present; rkbin's older copy can fail on some SoCs.
-    UPGRADE_TOOL=$(find "$BUILDDIR/tmp/work" -type f -path '*/Linux_Upgrade_Tool/Linux_Upgrade_Tool/upgrade_tool' 2>/dev/null | sort | tail -n 1 || true)
+    # Prefer local Linux_Upgrade_Tool (v2.x) if present
+    UPGRADE_TOOL=$(find "$BUILDDIR/tmp/work/x86_64-linux" -type f -path '*/Linux_Upgrade_Tool/Linux_Upgrade_Tool/upgrade_tool' 2>/dev/null | sort | tail -n 1 || true)
     [ -n "$UPGRADE_TOOL" ] || UPGRADE_TOOL=$(find "$ROOT/build/tmp/sysroots-components" -type f -name upgrade_tool 2>/dev/null | head -n 1 || true)
     [ -n "$UPGRADE_TOOL" ] || UPGRADE_TOOL=$(command -v upgrade_tool || true)
 fi
